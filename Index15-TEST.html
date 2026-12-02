@@ -703,6 +703,8 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
   ];
 
   const QUIZ_TITLE = "Starbucks";
+  // Every share points back to this exact quiz page (not the site's main page)
+  const QUIZ_URL = `${location.origin}${location.pathname}`;
   const QUESTION_SECONDS = 10;
   const MIN_PLAYERS_FOR_CHART = 5;
   const HISTORY_KEY = "ngRealityCheckHistory";
@@ -921,7 +923,7 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
   function challengeUrl() {
     const first = (playerName.split(/\s+/)[0] || 'A friend').slice(0, 24);
     const p = new URLSearchParams({ from: first, s: score, t: elapsedSeconds });
-    return `${location.origin}${location.pathname}?${p.toString()}`;
+    return `${QUIZ_URL}?${p.toString()}`;
   }
 
   function challengeFriend() {
@@ -1210,23 +1212,23 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
 
   function shareX() {
     const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes?`;
-    const url = 'https://newsguard-reality-check.github.io/newsguard-quiz/';
+    const url = QUIZ_URL;
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
   }
 
   function shareFacebook() {
-    const url = 'https://newsguard-reality-check.github.io/newsguard-quiz/';
+    const url = QUIZ_URL;
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
   }
 
   function shareLinkedIn() {
-    const url = 'https://newsguard-reality-check.github.io/newsguard-quiz/';
+    const url = QUIZ_URL;
     const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes?`;
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}&summary=${encodeURIComponent(text)}`, '_blank');
   }
 
   function copyLink() {
-    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes? https://newsguard-reality-check.github.io/newsguard-quiz/`;
+    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes? ${QUIZ_URL}`;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyBtn');
       btn.textContent = '✓ Copied!';
