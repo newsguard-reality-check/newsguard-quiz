@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>[TEST] The Fake-or-Not Quiz: Starbucks Edition | NewsGuard</title>
+<title>[TEST] NewsGuard Reality Check Quiz - Starbucks</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -407,18 +407,9 @@
   .streak.pop { animation: mPop .35s cubic-bezier(.3,1.8,.5,1); }
   @keyframes mPop { 0%{transform:scale(.6)} 100%{transform:scale(1)} }
 
-  .score-top { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 18px; }
-  .score-top .mascot { width: 104px; height: 116px; }
-  .score-speech { position: relative; background: var(--white); border: 2px solid var(--ng-blue); border-radius: 18px;
-    padding: 14px 22px 12px; text-align: left; box-shadow: 0 8px 28px rgba(51,85,221,.14);
-    animation: speechPop .45s cubic-bezier(.3,1.6,.5,1) .15s both; }
-  .score-speech::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; background: var(--white);
-    border-left: 2px solid var(--ng-blue); border-bottom: 2px solid var(--ng-blue); transform: translateY(-50%) rotate(45deg); }
-  .score-speech-title { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; }
-  .score-speech-num { font-size: 40px; font-weight: 800; color: var(--ng-blue); line-height: 1.1; letter-spacing: -1px; }
-  .score-speech-num small { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
-  @keyframes speechPop { from { opacity: 0; transform: scale(.7) translateX(-10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .score-speech { animation: none; } }
+  .score-top { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 20px; }
+  .score-top .score-badge { margin: 0; }
+  .score-top .mascot { width: 80px; height: 90px; }
 
   .confetti { position: fixed; top: -12px; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 200;
     animation: mFall var(--dur) cubic-bezier(.25,.6,.5,1) forwards; }
@@ -427,33 +418,6 @@
   @media (prefers-reduced-motion: reduce) {
     .mascot, .mascot svg, .shard, .boom, .smoke, .streak { animation: none !important; }
   }
-
-  /* LANDING */
-  .landing-hero { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
-  .landing-mascot { width: 104px; height: 112px; animation: lBob 2.4s ease-in-out infinite; }
-  .landing-mascot svg { width: 100%; height: 100%; overflow: visible; display: block; }
-  .wave-arm { transform-box: view-box; transform-origin: 88px 58px; animation: lWave 1.6s ease-in-out infinite; }
-  @keyframes lWave { 0%,55%,100%{transform:rotate(0)} 10%{transform:rotate(-28deg)} 22%{transform:rotate(6deg)} 34%{transform:rotate(-28deg)} 46%{transform:rotate(6deg)} }
-  @keyframes lBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
-  .landing-bubble { position: relative; background: var(--white); border: 1px solid var(--border); border-radius: 12px;
-    padding: 9px 13px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 10px rgba(15,23,42,.06); text-align: left; }
-  .landing-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; background: var(--white);
-    border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: translateY(-50%) rotate(45deg); }
-  .landing-kicker { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ng-blue); margin-bottom: 4px; }
-  .screen .landing-rules { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-  .landing-prize { font-size: 13px; color: var(--muted); }
-  #startScreen .entry-form { margin-top: 22px; }
-  @media (prefers-reduced-motion: reduce) { .landing-mascot, .wave-arm { animation: none !important; } }
-
-  /* CLICK-TO-SPIN SHIELD */
-  .mascot, .landing-mascot { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
-  /* rotation and hop run as two separate animations, so the turn is one continuous motion */
-  .mascot svg.spinning, .landing-mascot svg.spinning {
-    animation: mSpinTurn .8s cubic-bezier(.45,.05,.3,1), mSpinHop .8s ease-in-out !important;
-  }
-  @keyframes mSpinTurn { from { rotate: 0deg; } to { rotate: 360deg; } }
-  @keyframes mSpinHop  { 0%, 100% { translate: 0 0; } 45% { translate: 0 -14px; } }
-  @media (prefers-reduced-motion: reduce) { .mascot svg.spinning, .landing-mascot svg.spinning { animation: none !important; } }
 
   .hidden { display: none !important; }
 
@@ -471,7 +435,7 @@
   <div class="ng-badge"><img src="favicon.png" alt="NewsGuard" /></div>
   <div>
     <div class="header-title">NewsGuard's Reality Check</div>
-    <div class="header-sub">The Fake-or-Not Quiz</div>
+    <div class="header-sub">Real or Fake?</div>
   </div>
   <div class="header-timer hidden" id="headerTimer">0:00</div>
 </div>
@@ -479,28 +443,8 @@
 <!-- START SCREEN -->
 <div class="screen" id="startScreen">
   <div class="challenge-banner hidden" id="challengeBanner"></div>
-  <div class="landing-hero">
-    <div class="landing-mascot" aria-hidden="true">
-      <svg viewBox="0 0 120 112">
-        <g class="wave-arm">
-          <path d="M88 58 Q100 50 104 34" fill="none" stroke="#1e3ab8" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="105" cy="30" r="8" fill="#3355dd" stroke="#1e3ab8" stroke-width="3"/>
-        </g>
-        <path d="M12 58 Q4 68 8 80" fill="none" stroke="#1e3ab8" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="9" cy="83" r="7" fill="#3355dd" stroke="#1e3ab8" stroke-width="3"/>
-        <path d="M50 4 L92 18 V52 C92 80 72 98 50 108 C28 98 8 80 8 52 V18 Z" fill="#3355dd" stroke="#1e3ab8" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M50 12 L84 23 V50 C84 60 81 69 76 76" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="36" cy="47" rx="9" ry="10" fill="#fff"/><ellipse cx="64" cy="47" rx="9" ry="10" fill="#fff"/>
-        <circle cx="38" cy="48" r="4.2" fill="#0f172a"/><circle cx="66" cy="48" r="4.2" fill="#0f172a"/>
-        <path d="M37 68 Q50 84 63 68 Z" fill="#fff" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <div class="landing-bubble">Keep me in<br>one piece!</div>
-  </div>
-  <div class="landing-kicker">Starbucks edition</div>
-  <h1>The <span>Fake-or-Not</span> Quiz</h1>
-  <p class="landing-rules">10 claims. 10 seconds each. Spot the fakes.</p>
-  <div class="landing-prize">🧢 Get all 10 right in the fastest time to win a NewsGuard cap.</div>
+  <h1>Can you spot the <span>fake Starbucks claim</span>?</h1>
+  <p>False claims against the iconic coffee chain have spread rapidly online. Can you tell a fake claim from a real one? You get 10 seconds per claim. Your time will be recorded — the highest score in the shortest time wins a NewsGuard cap.</p>
 
   <div class="entry-form">
     <div class="form-field">
@@ -517,6 +461,7 @@
   <div style="margin-top:20px">
     <button class="primary-btn" onclick="startQuiz()">Start Quiz →</button>
   </div>
+  <div class="start-meta">10 questions · 10 seconds each</div>
   <div style="margin-top:24px">
     <a class="skip-link" style="font-size:13px;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="showAdminLogin()">Admin access</a>
   </div>
@@ -599,18 +544,15 @@
 <div class="screen hidden" id="scoreScreen">
   <div class="score-top">
     <div id="mascotSlot"></div>
-    <div class="score-speech">
-      <div class="score-speech-title" id="scoreTitle"></div>
-      <div class="score-speech-num" id="scoreBadge"></div>
-    </div>
+    <div class="score-badge" id="scoreBadge"></div>
   </div>
+  <h1 id="scoreTitle"></h1>
   <div class="score-tier" id="scoreTier"></div>
   <div class="time-display" id="timeDisplay"></div>
   <div class="challenge-result hidden" id="challengeResult"></div>
   <p id="scoreDesc"></p>
 
   <button class="primary-btn challenge-btn" id="challengeBtn" onclick="challengeFriend()">⚔️ Challenge a friend</button>
-
 
   <div class="submitted-msg hidden" id="submittedMsg">
     ✓ Entry submitted! We'll contact you if you win.
@@ -677,7 +619,7 @@
   <a href="https://docs.google.com/spreadsheets" target="_blank" class="primary-btn">Open Google Sheets →</a>
   <br><br>
   <div style="font-size:13px; color:var(--muted); line-height:1.6; max-width:380px; margin:0 auto;">
-To find the winner: sort column D (Score) descending, then column E (Time in seconds) ascending. This test version's tab is <strong>Quiz8-Starbucks-TEST</strong>.
+    To find the winner: sort column D (Score) descending, then column E (Time in seconds) ascending. This test version's tab is <strong>Quiz8-Starbucks-TEST</strong>.
   </div>
   <br><br>
   <a class="skip-link" style="font-size:13px;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="showScreen('startScreen')">← Back to quiz</a>
@@ -926,7 +868,7 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
 
   function challengeFriend() {
     const url = challengeUrl();
-    const text = `I got ${score}/${questions.length} in ${formatTime(elapsedSeconds)} on NewsGuard's Fake-or-Not Quiz (${QUIZ_TITLE} edition). Beat me.`;
+    const text = `I got ${score}/${questions.length} in ${formatTime(elapsedSeconds)} on NewsGuard's ${QUIZ_TITLE} Reality Check. Beat me.`;
     const btn = document.getElementById('challengeBtn');
     if (navigator.share) {
       navigator.share({ title: "NewsGuard's Reality Check", text, url }).catch(() => {});
@@ -1005,7 +947,6 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
 
     section.classList.remove('hidden');
   }
-
 
   // ---------- HISTORY (this device only) ----------
   function loadHistory() {
@@ -1138,7 +1079,7 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
     else if (pct >= 0.4) { tier = "Susceptible to Misinformation"; desc = "Several fake claims fooled you. Brand misinformation spreads fast — always verify before sharing."; }
     else                 { tier = "High Risk Reader";               desc = "Most fake claims got through. Misinformation about brands spreads quickly and convincingly."; }
 
-    document.getElementById('scoreBadge').innerHTML = `${score}<small>/ 10</small>`;
+    document.getElementById('scoreBadge').textContent = `${score}/10`;
     document.getElementById('scoreTitle').textContent = score === 10 ? "Perfect Score!" : score >= 7 ? "Well Done!" : score >= 5 ? "Not Bad!" : "Keep Practicing";
     document.getElementById('scoreTier').textContent = tier;
     document.getElementById('scoreDesc').textContent = desc;
@@ -1155,21 +1096,6 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
   }
 
   showChallengeBanner();
-
-  // ---------- CLICK THE SHIELD TO SPIN ----------
-  function spinShield(svg) {
-    if (!svg) return;
-    svg.classList.remove('spinning');
-    void svg.getBoundingClientRect();
-    svg.classList.add('spinning');
-    svg.addEventListener('animationend', e => { if (e.animationName === 'mSpinTurn') svg.classList.remove('spinning'); });
-  }
-  document.querySelector('.landing-mascot').addEventListener('click', e => spinShield(e.currentTarget.querySelector('svg')));
-  document.getElementById('mascot').addEventListener('click', e => {
-    const m = e.currentTarget;
-    if (m.classList.contains('exploding')) return;
-    spinShield(m.querySelector('svg:not(.hidden)'));
-  });
 
   function submitEntry() {
     fetch(SHEET_URL, {
@@ -1209,7 +1135,7 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
   }
 
   function shareX() {
-    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes?`;
+    const text = `I scored ${score}/10 on NewsGuard's Starbucks Reality Check quiz — can you spot the fake claims?`;
     const url = 'https://newsguard-reality-check.github.io/newsguard-quiz/';
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
   }
@@ -1221,12 +1147,12 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
 
   function shareLinkedIn() {
     const url = 'https://newsguard-reality-check.github.io/newsguard-quiz/';
-    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes?`;
+    const text = `I scored ${score}/10 on NewsGuard's Starbucks Reality Check quiz — can you spot the fake claims?`;
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}&summary=${encodeURIComponent(text)}`, '_blank');
   }
 
   function copyLink() {
-    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Starbucks edition). Can you spot the fakes? https://newsguard-reality-check.github.io/newsguard-quiz/`;
+    const text = `I scored ${score}/10 on NewsGuard's Starbucks Reality Check quiz — can you spot the fake claims? https://newsguard-reality-check.github.io/newsguard-quiz/`;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyBtn');
       btn.textContent = '✓ Copied!';
