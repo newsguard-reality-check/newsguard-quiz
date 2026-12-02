@@ -445,6 +445,16 @@
   #startScreen .entry-form { margin-top: 22px; }
   @media (prefers-reduced-motion: reduce) { .landing-mascot, .wave-arm { animation: none !important; } }
 
+  /* CLICK-TO-SPIN SHIELD */
+  .mascot, .landing-mascot { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+  /* rotation and hop run as two separate animations, so the turn is one continuous motion */
+  .mascot svg.spinning, .landing-mascot svg.spinning {
+    animation: mSpinTurn .8s cubic-bezier(.45,.05,.3,1), mSpinHop .8s ease-in-out !important;
+  }
+  @keyframes mSpinTurn { from { rotate: 0deg; } to { rotate: 360deg; } }
+  @keyframes mSpinHop  { 0%, 100% { translate: 0 0; } 45% { translate: 0 -14px; } }
+  @media (prefers-reduced-motion: reduce) { .mascot svg.spinning, .landing-mascot svg.spinning { animation: none !important; } }
+
   .hidden { display: none !important; }
 
   @media (max-width: 600px) {
@@ -1145,6 +1155,21 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
   }
 
   showChallengeBanner();
+
+  // ---------- CLICK THE SHIELD TO SPIN ----------
+  function spinShield(svg) {
+    if (!svg) return;
+    svg.classList.remove('spinning');
+    void svg.getBoundingClientRect();
+    svg.classList.add('spinning');
+    svg.addEventListener('animationend', e => { if (e.animationName === 'mSpinTurn') svg.classList.remove('spinning'); });
+  }
+  document.querySelector('.landing-mascot').addEventListener('click', e => spinShield(e.currentTarget.querySelector('svg')));
+  document.getElementById('mascot').addEventListener('click', e => {
+    const m = e.currentTarget;
+    if (m.classList.contains('exploding')) return;
+    spinShield(m.querySelector('svg:not(.hidden)'));
+  });
 
   function submitEntry() {
     fetch(SHEET_URL, {
