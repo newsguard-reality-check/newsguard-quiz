@@ -1196,7 +1196,7 @@ To find the winner: sort column D (Score) descending, then column E (Time in sec
     if (pct === 1)       { tier = "Fake-Proof";      desc = "Perfect score. Nothing got past you."; }
     else if (pct >= 0.8) { tier = "Sharp Eye";       desc = "You caught almost every fake. A couple slipped by, but your instincts are strong."; }
     else if (pct >= 0.6) { tier = "Solid Instincts"; desc = "You got most of them, but a few fakes got through. Keep asking where a claim comes from."; }
-    else if (pct >= 0.4) { tier = "Getting There";   desc = "A few convincing fakes fooled you. That's what they're built to do, so check before you share."; }
+    else if (pct >= 0.4) { tier = "Half Fooled";     desc = "About half your answers missed. Fakes are built to be convincing, so check before you share."; }
     else                 { tier = "Fooled This Time"; desc = "The fakes won this round. Breaking-news hoaxes are made to feel real. Try again and see if you can catch them."; }
 
     document.getElementById('scoreBadge').innerHTML = `${score}<small>/ 10</small>`;
