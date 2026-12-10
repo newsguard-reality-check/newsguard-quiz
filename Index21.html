@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Fake-or-Not Quiz: Did This Really Happen? | NewsGuard</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ng-blue: #3355dd;
+    --ng-blue-dark: #1e3ab8;
+    --ng-blue-light: #eef1fd;
+    --real: #16a34a;
+    --real-light: #dcfce7;
+    --fake: #dc2626;
+    --fake-light: #fee2e2;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(51,85,221,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 48px 0;
+  }
+
+  .header {
+    width: 100%;
+    background: var(--white);
+    border-bottom: 2px solid var(--ng-blue);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 62px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(51,85,221,0.07);
+  }
+
+  .ng-badge {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ng-badge img { width: 36px; height: 36px; object-fit: contain; }
+
+  .header-title { font-size: 18px; font-weight: 700; color: var(--ng-blue); }
+  .header-sub { font-size: 14px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+
+  .header-timer {
+    margin-left: auto;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ng-blue);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+    background: var(--ng-blue-light);
+    padding: 6px 14px;
+    border-radius: 99px;
+  }
+
+  .progress-bar-wrap { width: 100%; max-width: 680px; padding: 20px 24px 0; }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .progress-track { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--ng-blue); border-radius: 99px; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 20px 24px 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    animation: fadeUp 0.35s cubic-bezier(.4,0,.2,1);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .claim-section { padding: 28px 24px 0; }
+  .claim-label { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--ng-blue); text-transform: uppercase; margin-bottom: 6px; }
+  .claim-text { font-size: 20px; font-weight: 600; line-height: 1.45; color: var(--text); }
+
+  .btn-row { display: flex; gap: 12px; padding: 24px 24px 24px; }
+
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 10px 0;
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-real { background: var(--real-light); color: #15803d; box-shadow: inset 0 0 0 1.5px #86efac; }
+  .btn-fake { background: var(--fake-light); color: #b91c1c; box-shadow: inset 0 0 0 1.5px #fca5a5; }
+  .btn-real:hover:not(:disabled) { background: #bbf7d0; }
+  .btn-fake:hover:not(:disabled) { background: #fecaca; }
+
+  .feedback {
+    margin: 0 24px 24px;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 17px;
+    line-height: 1.6;
+    display: none;
+    animation: fadeUp 0.25s ease;
+  }
+
+  .feedback.correct { background: var(--real-light); border-left: 4px solid var(--real); color: #14532d; display: block; }
+  .feedback.incorrect { background: var(--fake-light); border-left: 4px solid var(--fake); color: #7f1d1d; display: block; }
+  .feedback-verdict { font-weight: 700; font-size: 18px; }
+
+  .next-btn {
+    display: none;
+    width: calc(100% - 48px);
+    margin: 0 24px 24px;
+    background: var(--ng-blue);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s;
+  }
+
+  .next-btn:hover { background: var(--ng-blue-dark); transform: translateY(-1px); }
+  .next-btn.visible { display: block; }
+
+  .screen {
+    width: 100%;
+    max-width: 680px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 40px 32px;
+    text-align: center;
+    animation: fadeUp 0.4s ease;
+    margin: 20px 24px 0;
+  }
+
+  .screen h1 { font-size: 29px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+  .screen h1 span { color: var(--ng-blue); }
+  .screen p { font-size: 18px; color: var(--muted); line-height: 1.65; max-width: 440px; margin: 0 auto 24px; }
+
+  .primary-btn {
+    background: var(--ng-blue);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px 36px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s, opacity 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .primary-btn:hover:not(:disabled) { background: var(--ng-blue-dark); transform: translateY(-1px); }
+  .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .start-meta { font-size: 14px; color: var(--muted); margin-top: 14px; }
+
+  .entry-form { text-align: left; margin: 28px auto 0; max-width: 380px; border-top: 1px solid var(--border); padding-top: 24px; }
+  .form-field { margin-bottom: 12px; }
+  .form-field label { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-field input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: 'Sora', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-field input:focus { border-color: var(--ng-blue); }
+  .field-error { color: var(--fake); font-size: 14px; margin-top: 10px; display: none; }
+  .field-error.visible { display: block; }
+
+  .score-badge {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    background: var(--ng-blue);
+    color: white;
+    font-size: 33px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 32px rgba(51,85,221,0.25);
+  }
+
+  .score-tier {
+    font-size: 17px;
+    color: var(--ng-blue);
+    font-weight: 600;
+    background: var(--ng-blue-light);
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+  }
+
+  .time-display { font-size: 16px; color: var(--muted); margin-bottom: 20px; font-weight: 500; }
+
+  .crack.fresh path { stroke-dasharray: 100; animation: crackDraw .35s ease-out both; }
+  @keyframes crackDraw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  .submitted-msg { text-align: center; padding: 12px; background: var(--real-light); border-radius: 10px; color: #14532d; font-weight: 600; font-size: 16px; margin-top: 20px; }
+
+  .admin-input {
+    width: 100%; max-width: 280px;
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: 'Sora', sans-serif; font-size: 18px;
+    margin: 16px 0 10px; outline: none; text-align: center; letter-spacing: 2px;
+  }
+  .admin-input:focus { border-color: var(--ng-blue); }
+  .admin-error { color: var(--fake); font-size: 16px; margin-top: 10px; }
+
+  /* NewsGuard AI promo */
+  .tips-section {
+    margin-top: 28px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    text-align: left;
+  }
+  .tips-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; text-align: center; }
+  .tips-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .tips-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .tips-num {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ng-blue-light);
+    color: var(--ng-blue);
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  .ai-promo {
+    margin-top: 28px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+  .ai-promo-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+  .ai-promo a { display: block; text-decoration: none; }
+  .ai-promo img {
+    width: 100%;
+    max-width: 380px;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto 14px;
+    border: 1px solid var(--border);
+  }
+
+  /* SHARE BUTTONS */
+  .share-section { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+  .share-label { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+  .share-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .share-btn {
+    display: flex; align-items: center; gap: 7px;
+    border: none; border-radius: 9px;
+    font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 10px 16px; cursor: pointer;
+    transition: opacity 0.15s, transform 0.12s;
+    color: white; text-decoration: none;
+  }
+  .share-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .share-btn.x-btn    { background: #000000; }
+  .share-btn.fb-btn   { background: #1877f2; }
+  .share-btn.li-btn   { background: #0a66c2; }
+  .share-btn.copy-btn { background: var(--muted); }
+  .share-btn.copy-btn.copied { background: var(--real); }
+
+  /* PER-QUESTION COUNTDOWN */
+  .q-timer { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .q-timer-track { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .q-timer-fill { height: 100%; width: 100%; background: var(--ng-blue); border-radius: 99px; transition: width 0.1s linear; }
+  .q-timer-num { font-size: 16px; font-weight: 800; color: var(--ng-blue); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
+  .q-timer.urgent .q-timer-fill { background: var(--fake); }
+  .q-timer.urgent .q-timer-num { color: var(--fake); }
+
+  /* CHALLENGE */
+  .challenge-banner {
+    background: var(--ng-blue-light); border: 1px solid #c9d3f7; border-radius: 10px;
+    padding: 12px 16px; font-size: 17px; font-weight: 600; color: var(--ng-blue-dark);
+    margin: 0 auto 20px; max-width: 440px;
+  }
+  .challenge-result { font-size: 17px; font-weight: 700; color: var(--ng-blue-dark); margin: -6px 0 18px; }
+  .challenge-btn { width: 100%; max-width: 380px; margin-bottom: 16px; }
+
+  /* SCORE DISTRIBUTION */
+  .dist-section { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 24px; position: relative; }
+  .dist-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .dist-summary { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .dist-chart { width: 100%; max-width: 460px; display: block; margin: 0 auto; overflow: visible; }
+  .dist-chart text { font-family: 'Sora', sans-serif; }
+  .dist-tip {
+    position: absolute; pointer-events: none; background: var(--text); color: white;
+    font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 6px;
+    white-space: nowrap; transform: translate(-50%, -100%); display: none;
+  }
+
+  /* HISTORY */
+  .history-section { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 24px; text-align: left; }
+  .history-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; text-align: center; }
+  .history-list { list-style: none; max-width: 380px; margin: 0 auto; }
+  .history-list li { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .history-list li:last-child { border-bottom: none; }
+  .history-list .h-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .history-list .h-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .history-note { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  /* MASCOT */
+  .mascot-row { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px;
+    margin: 6px 6px -58px 0; position: relative; z-index: 3; pointer-events: none; }
+  .mascot-row .mascot, .mascot-row .mascot-bubble { pointer-events: auto; }
+  .mascot-tilt { transform: rotate(12deg); flex-shrink: 0; }
+  .q-timer { margin-right: 108px; }
+  .q-timer.off { visibility: hidden; }
+  .mode-pick { display: flex; gap: 10px; max-width: 400px; margin: 20px auto 0; }
+  .mode-opt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px;
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer;
+    font-family: 'Sora', sans-serif; color: var(--text); transition: border-color .15s, background .15s; }
+  .mode-opt:hover { border-color: #a5b4fc; }
+  .mode-opt.selected { border-color: var(--ng-blue); background: #eef2ff; box-shadow: 0 0 0 1px var(--ng-blue); }
+  .mode-name { font-size: 16px; font-weight: 700; }
+  .mode-opt.selected .mode-name { color: var(--ng-blue); }
+  .mode-sub { font-size: 13px; color: var(--muted); }
+  .tear { animation: tearDrop 1.1s ease-in infinite; }
+  .tear.t2 { animation-delay: .55s; }
+  @keyframes tearDrop { 0%{transform:translateY(-4px);opacity:0} 20%{opacity:1} 100%{transform:translateY(14px);opacity:0} }
+  .mascot { position: relative; width: 116px; height: 130px; flex-shrink: 0; }
+  .mascot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .mascot.shake  { animation: mShake 0.5s ease; }
+  .mascot.bounce { animation: mBounce 0.5s cubic-bezier(.3,1.6,.5,1); }
+  .mascot.wobble { animation: mWobble 0.5s ease; }
+  .mascot.nervous svg.intact { animation: mJitter 0.18s linear infinite; }
+  .mascot.exploding svg.intact { animation: mBlow 0.4s ease-in forwards; }
+  @keyframes mShake { 0%,100%{transform:translateX(0) rotate(0)} 15%{transform:translateX(-7px) rotate(-8deg)} 35%{transform:translateX(7px) rotate(7deg)} 55%{transform:translateX(-5px) rotate(-5deg)} 75%{transform:translateX(4px) rotate(3deg)} }
+  @keyframes mBounce { 0%,100%{transform:translateY(0) scale(1)} 40%{transform:translateY(-12px) scale(1.06)} 70%{transform:translateY(0) scale(.97,1.03)} }
+  @keyframes mWobble { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-6deg)} 60%{transform:rotate(5deg)} }
+  @keyframes mJitter { 0%{transform:translate(0,0)} 25%{transform:translate(1px,-1px)} 50%{transform:translate(-1px,1px)} 75%{transform:translate(1px,1px)} 100%{transform:translate(0,0)} }
+  @keyframes mBlow { 0%{transform:scale(1)} 60%{transform:scale(1.25);filter:brightness(1.6)} 100%{transform:scale(1.5);opacity:0} }
+  .mascot svg.broken { animation: mSettle 0.5s ease; }
+  @keyframes mSettle { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+  .smoke { animation: mSmoke 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .smoke.s2 { animation-delay: 1.1s; }
+  @keyframes mSmoke { 0%{opacity:0;transform:translateY(0) scale(.6)} 30%{opacity:.5} 100%{opacity:0;transform:translateY(-22px) scale(1.4)} }
+  .shard { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; background: var(--ng-blue);
+    clip-path: polygon(50% 0, 100% 80%, 10% 100%); pointer-events: none;
+    animation: mShard 0.8s cubic-bezier(.2,.7,.4,1) forwards; }
+  @keyframes mShard { from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot));opacity:0} }
+  .boom { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; border-radius: 50%;
+    background: radial-gradient(circle, #fff7cc 0%, #fbbf24 40%, rgba(220,38,38,0) 70%);
+    transform: translate(-50%,-50%); animation: mBoom 0.5s ease-out forwards; pointer-events: none; }
+  @keyframes mBoom { from{transform:translate(-50%,-50%) scale(.5);opacity:1} to{transform:translate(-50%,-50%) scale(7);opacity:0} }
+
+  .mascot-bubble { position: relative; background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 12px; font-size: 16px; font-weight: 700; color: var(--text); box-shadow: 0 2px 10px rgba(15,23,42,.06);
+    opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; }
+  .mascot-bubble::before { content: ""; position: absolute; right: -6px; top: 50%; width: 10px; height: 10px; background: var(--white);
+    border-right: 1px solid var(--border); border-top: 1px solid var(--border); transform: translateY(-50%) rotate(45deg); }
+  .mascot-bubble.show { opacity: 1; transform: translateX(0); }
+
+  .streak { color: #c2410c; font-weight: 700; margin-right: 8px; display: inline-block; }
+  .streak.pop { animation: mPop .35s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes mPop { 0%{transform:scale(.6)} 100%{transform:scale(1)} }
+
+  .score-top { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 18px; }
+  .score-top .mascot { width: 136px; height: 152px; }
+  .score-speech { position: relative; background: var(--white); border: 2px solid var(--ng-blue); border-radius: 18px;
+    padding: 14px 22px 12px; text-align: left; box-shadow: 0 8px 28px rgba(51,85,221,.14);
+    animation: speechPop .45s cubic-bezier(.3,1.6,.5,1) .15s both; }
+  .score-speech::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; background: var(--white);
+    border-left: 2px solid var(--ng-blue); border-bottom: 2px solid var(--ng-blue); transform: translateY(-50%) rotate(45deg); }
+  .score-speech-title { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.2; }
+  .score-speech-num { font-size: 44px; font-weight: 800; color: var(--ng-blue); line-height: 1.1; letter-spacing: -1px; }
+  .score-speech-num small { font-size: 18px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+  @keyframes speechPop { from { opacity: 0; transform: scale(.7) translateX(-10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .score-speech { animation: none; } }
+
+  .confetti { position: fixed; top: -12px; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 200;
+    animation: mFall var(--dur) cubic-bezier(.25,.6,.5,1) forwards; }
+  @keyframes mFall { to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mascot, .mascot svg, .shard, .boom, .smoke, .streak, .tear { animation: none !important; }
+  }
+
+  /* LANDING */
+  .landing-hero { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+  .landing-mascot { width: 136px; height: 146px; animation: lBob 2.4s ease-in-out infinite; }
+  .landing-mascot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .wave-arm { transform-box: view-box; transform-origin: 88px 58px; animation: lWave 1.6s ease-in-out infinite; }
+  @keyframes lWave { 0%,55%,100%{transform:rotate(0)} 10%{transform:rotate(-28deg)} 22%{transform:rotate(6deg)} 34%{transform:rotate(-28deg)} 46%{transform:rotate(6deg)} }
+  @keyframes lBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  .landing-bubble { position: relative; background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 13px; font-size: 17px; font-weight: 700; box-shadow: 0 2px 10px rgba(15,23,42,.06); text-align: left; }
+  .landing-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; background: var(--white);
+    border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: translateY(-50%) rotate(45deg); }
+  .landing-kicker { font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ng-blue); margin-bottom: 4px; }
+  .screen .landing-rules { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .landing-prize { font-size: 16px; color: var(--muted); }
+  #startScreen .entry-form { margin-top: 22px; }
+  @media (prefers-reduced-motion: reduce) { .landing-mascot, .wave-arm { animation: none !important; } }
+
+  /* CLICK-TO-SPIN SHIELD */
+  .mascot, .landing-mascot { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+  /* rotation and hop run as two separate animations, so the turn is one continuous motion */
+  .mascot svg.spinning, .landing-mascot svg.spinning {
+    animation: mSpinTurn .8s cubic-bezier(.45,.05,.3,1), mSpinHop .8s ease-in-out !important;
+  }
+  @keyframes mSpinTurn { from { rotate: 0deg; } to { rotate: 360deg; } }
+  @keyframes mSpinHop  { 0%, 100% { translate: 0 0; } 45% { translate: 0 -14px; } }
+  @media (prefers-reduced-motion: reduce) { .mascot svg.spinning, .landing-mascot svg.spinning { animation: none !important; } }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .card, .screen, .progress-bar-wrap { margin-left: 12px; margin-right: 12px; }
+    .claim-text { font-size: 18px; }
+    .btn { font-size: 15px; padding: 9px 0; }
+    .screen { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="ng-badge"><img src="favicon.png" alt="NewsGuard" /></div>
+  <div>
+    <div class="header-title">NewsGuard's Reality Check</div>
+    <div class="header-sub">The Fake-or-Not Quiz</div>
+  </div>
+  <div class="header-timer hidden" id="headerTimer">0:00</div>
+</div>
+
+<!-- START SCREEN -->
+<div class="screen" id="startScreen">
+  <div class="challenge-banner hidden" id="challengeBanner"></div>
+  <div class="landing-hero">
+    <div class="landing-mascot" aria-hidden="true">
+      <svg viewBox="0 0 120 112">
+        <g class="wave-arm">
+          <path d="M88 58 Q100 50 104 34" fill="none" stroke="#1e3ab8" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="105" cy="30" r="8" fill="#3355dd" stroke="#1e3ab8" stroke-width="3"/>
+        </g>
+        <path d="M12 58 Q4 68 8 80" fill="none" stroke="#1e3ab8" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="9" cy="83" r="7" fill="#3355dd" stroke="#1e3ab8" stroke-width="3"/>
+        <path d="M8 8 H92 V58 C92 82 72 98 50 108 C28 98 8 82 8 58 Z" fill="#3355dd" stroke="#1e3ab8" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M66 15 H84 V57 C84 65 81 72 76 78" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="36" cy="47" rx="9" ry="10" fill="#fff"/><ellipse cx="64" cy="47" rx="9" ry="10" fill="#fff"/>
+        <circle cx="38" cy="48" r="4.2" fill="#0f172a"/><circle cx="66" cy="48" r="4.2" fill="#0f172a"/>
+        <path d="M37 68 Q50 84 63 68 Z" fill="#fff" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="landing-bubble">Keep me in<br>one piece!</div>
+  </div>
+  <div class="landing-kicker">Did This Really Happen?</div>
+  <h1>The <span>Fake-or-Not</span> Quiz</h1>
+  <p class="landing-rules" id="landingRules">10 claims. 10 seconds each. Spot the fakes.</p>
+  <div class="landing-prize">Get all 10 right in the fastest time to win a NewsGuard cap.</div>
+
+  <div class="entry-form">
+    <div class="form-field">
+      <label>Full Name</label>
+      <input type="text" id="entryName" placeholder="Your name" required />
+    </div>
+    <div class="form-field">
+      <label>Email Address</label>
+      <input type="email" id="entryEmail" placeholder="your@email.com" required />
+    </div>
+    <div class="field-error" id="entryError">Please enter your name and a valid email to start.</div>
+  </div>
+
+  <div class="mode-pick" role="radiogroup" aria-label="Difficulty">
+    <button type="button" class="mode-opt" id="modeEasy" role="radio" aria-checked="false" onclick="setMode('easy')">
+      <span class="mode-name">Easy Mode</span><span class="mode-sub">No clock</span>
+    </button>
+    <button type="button" class="mode-opt selected" id="modeHard" role="radio" aria-checked="true" onclick="setMode('hard')">
+      <span class="mode-name">Hard Mode</span><span class="mode-sub">10 seconds per claim</span>
+    </button>
+  </div>
+
+  <div style="margin-top:20px">
+    <button class="primary-btn" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+  <div style="margin-top:24px">
+    <a class="skip-link" style="font-size:16px;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="showAdminLogin()">Admin access</a>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap hidden" id="progressWrap">
+  <div class="progress-meta">
+    <span id="progressLabel">Question 1 of 10</span>
+    <span><span class="streak" id="streakLabel"></span><span id="scoreLabel">0 correct</span></span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="mascot-row" id="mascotRow">
+    <div class="mascot-tilt" id="mascotHome">
+    <div class="mascot" id="mascot" aria-hidden="true">
+      <svg class="intact" id="mascotIntact" viewBox="0 0 100 112">
+        <path d="M8 8 H92 V58 C92 82 72 98 50 108 C28 98 8 82 8 58 Z" fill="#3355dd" stroke="#1e3ab8" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M66 15 H84 V57 C84 65 81 72 76 78" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g class="crack" style="display:none"><path d="M86 16 L76 24 L84 30 L76 38 L82 44" pathLength="100" stroke="#0b1530" stroke-opacity=".8" stroke-width="8"/><path d="M86 16 L76 24 L84 30 L76 38 L82 44" pathLength="100" stroke="#bfe0ff" stroke-width="4.2"/></g>
+          <g class="crack" style="display:none"><path d="M8 30 L19 37 L12 46 L23 54 L16 62" pathLength="100" stroke="#0b1530" stroke-opacity=".8" stroke-width="8"/><path d="M8 30 L19 37 L12 46 L23 54 L16 62" pathLength="100" stroke="#bfe0ff" stroke-width="4.2"/></g>
+          <g class="crack" style="display:none"><path d="M92 58 L81 64 L88 72 L76 82 L80 90" pathLength="100" stroke="#0b1530" stroke-opacity=".8" stroke-width="8"/><path d="M92 58 L81 64 L88 72 L76 82 L80 90" pathLength="100" stroke="#bfe0ff" stroke-width="4.2"/></g>
+          <g class="crack" style="display:none"><path d="M24 86 L36 84 L34 95 L47 99 L50 107" pathLength="100" stroke="#0b1530" stroke-opacity=".8" stroke-width="8"/><path d="M24 86 L36 84 L34 95 L47 99 L50 107" pathLength="100" stroke="#bfe0ff" stroke-width="4.2"/></g>
+        </g>
+        <g data-mood="smile flat frown cry happy nervous smug">
+          <ellipse cx="36" cy="47" rx="9" ry="10" fill="#fff"/><ellipse cx="64" cy="47" rx="9" ry="10" fill="#fff"/>
+          <circle cx="38" cy="49" r="4.2" fill="#0f172a"/><circle cx="66" cy="49" r="4.2" fill="#0f172a"/>
+        </g>
+        <g data-mood="ouch" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M29 42 L40 48 L29 54"/><path d="M71 42 L60 48 L71 54"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path data-mood="smile" d="M41 72 Q50 77 59 72"/>
+          <path data-mood="flat" d="M41 74 L59 74"/>
+          <path data-mood="frown cry" d="M40 77 Q50 68 60 77"/>
+          <path data-mood="frown cry" d="M27 36 L41 32 M73 36 L59 32" stroke-width="3"/>
+          <path data-mood="happy" d="M37 68 Q50 84 63 68 Z" fill="#fff"/>
+          <path data-mood="nervous" d="M37 74 L43 70 L49 74 L55 70 L61 74"/>
+          <path data-mood="smug" d="M40 73 Q53 79 62 67"/>
+        </g>
+        <ellipse data-mood="ouch" cx="50" cy="74" rx="6" ry="7" fill="#0f172a" stroke="#fff" stroke-width="2.5"/>
+        <path data-mood="nervous" d="M83 30 Q86 36 83 39 Q80 36 83 30 Z" fill="#7dd3fc"/>
+        <g data-mood="cry" fill="#e0f7ff" stroke="#0b1530" stroke-width="1.6">
+          <path class="tear" d="M34 56 Q41 67 34 73 Q27 67 34 56 Z"/>
+          <path class="tear t2" d="M66 56 Q73 67 66 73 Q59 67 66 56 Z"/>
+        </g>
+      </svg>
+      <svg class="broken hidden" id="mascotBroken" viewBox="-6 0 112 112">
+        <g transform="translate(-9 8) rotate(-16 30 70)">
+          <polygon points="50,8 44,30 56,52 46,78 50,108 30,96 15,80 8,58 8,8" fill="#3355dd" stroke="#1e3ab8" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M28 41 L40 53 M40 41 L28 53" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(9 8) rotate(14 70 70)">
+          <polygon points="50,8 92,8 92,58 85,80 70,96 50,108 46,78 56,52 44,30" fill="#3355dd" stroke="#1e3ab8" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M60 41 L72 53 M72 41 L60 53" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <circle class="smoke" cx="48" cy="20" r="7" fill="#94a3b8"/>
+        <circle class="smoke s2" cx="56" cy="24" r="6" fill="#94a3b8"/>
+      </svg>
+    </div>
+    </div>
+    <div class="mascot-bubble" id="mascotBubble"></div>
+  </div>
+</div>
+
+<!-- QUESTION CARD -->
+<div class="card hidden" id="questionCard">
+  <div class="claim-section">
+    <div class="q-timer" id="qTimer">
+      <div class="q-timer-track"><div class="q-timer-fill" id="qTimerFill"></div></div>
+      <div class="q-timer-num" id="qTimerNum">10s</div>
+    </div>
+    <div class="claim-label">Claim</div>
+    <div class="claim-text" id="claimText"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-real" id="btnReal" onclick="answer('Real')">✓ Real</button>
+    <button class="btn btn-fake" id="btnFake" onclick="answer('Fake')">✗ Fake</button>
+  </div>
+  <div class="feedback" id="feedback">
+    <div class="feedback-verdict" id="feedbackVerdict"></div>
+  </div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<!-- SCORE SCREEN -->
+<div class="screen hidden" id="scoreScreen">
+  <div class="score-top">
+    <div id="mascotSlot"></div>
+    <div class="score-speech">
+      <div class="score-speech-title" id="scoreTitle"></div>
+      <div class="score-speech-num" id="scoreBadge"></div>
+    </div>
+  </div>
+  <div class="score-tier" id="scoreTier"></div>
+  <div class="time-display" id="timeDisplay"></div>
+  <div class="challenge-result hidden" id="challengeResult"></div>
+  <p id="scoreDesc"></p>
+
+  <button class="primary-btn challenge-btn" id="challengeBtn" onclick="challengeFriend()">⚔️ Challenge a friend</button>
+
+
+  <div class="submitted-msg hidden" id="submittedMsg">
+    You're in the running for a NewsGuard cap! If yours is the fastest perfect score, we'll contact you by email.
+  </div>
+
+  <div class="dist-section hidden" id="distSection">
+    <div class="dist-label">How everyone scored</div>
+    <div class="dist-summary" id="distSummary"></div>
+    <svg class="dist-chart" id="distChart" viewBox="0 0 460 170" role="img"></svg>
+    <div class="dist-tip" id="distTip"></div>
+  </div>
+
+  <div class="history-section hidden" id="historySection">
+    <div class="history-label">Your Reality Check history</div>
+    <ul class="history-list" id="historyList"></ul>
+    <div class="history-note">Saved on this device only.</div>
+  </div>
+
+  <div class="tips-section">
+    <div class="tips-label">Checking a story that just broke</div>
+    <ul class="tips-list">
+      <li><span class="tips-num">1</span><span>See who else has it. A big story reported by only one account or site, with no other outlet confirming it, should wait.</span></li>
+      <li><span class="tips-num">2</span><span>Find the original quote. Claims about what a politician "said" often rest on a clipped video or a paraphrase. Look for the full clip, transcript, or post.</span></li>
+      <li><span class="tips-num">3</span><span>Check the date on photos and videos. Footage from an old storm, protest, or event gets recycled as this week's news.</span></li>
+      <li><span class="tips-num">4</span><span>Go to the official source. Governments, agencies, and companies post their own statements. If the announcement isn't there, be skeptical.</span></li>
+      <li><span class="tips-num">5</span><span>Slow down when a claim feels made to enrage you. Fabrications are built to confirm what people already believe about a politician or group.</span></li>
+      <li><span class="tips-num">6</span><span>Go to <a href="https://www.newsguard.ai" target="_blank" rel="noopener" style="color:var(--ng-blue);font-weight:700;">NewsGuard AI</a> and fact-check the claim. If NewsGuard or other reliable sources have checked the claim, you'll get a detailed explanation of what's true — and, if the claim is false, how it spread.</span></li>
+</ul>
+  </div>
+
+  <!-- NewsGuard AI promo: waiting on image and link -->
+  <div class="ai-promo hidden">
+    <div class="ai-promo-label">Dig deeper with NewsGuard AI</div>
+    <a href="https://www.newsguard.ai/shared/37f81f03-04c2-44f0-b66e-46f066efc243" target="_blank">
+      <img src="NGAIStarbucks.jpg" alt="NewsGuard AI" />
+    </a>
+  </div>
+
+  <div class="share-section">
+    <div class="share-label">Share your result</div>
+    <div class="share-buttons">
+      <button class="share-btn x-btn" onclick="shareX()">𝕏 X</button>
+      <button class="share-btn fb-btn" onclick="shareFacebook()">f Facebook</button>
+      <button class="share-btn li-btn" onclick="shareLinkedIn()">in LinkedIn</button>
+      <button class="share-btn copy-btn" id="copyBtn" onclick="copyLink()">🔗 Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="screen hidden" id="adminLogin">
+  <h1>Admin <span>Access</span></h1>
+  <p>Enter the password to access the leaderboard.</p>
+  <input class="admin-input" type="password" id="adminPassword" placeholder="••••••••••" onkeydown="if(event.key==='Enter')checkAdmin()" />
+  <br>
+  <button class="primary-btn" onclick="checkAdmin()">Enter</button>
+  <div class="admin-error hidden" id="adminError">Incorrect password. Try again.</div>
+  <br><br>
+  <a class="skip-link" style="font-size:16px;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="showScreen('startScreen')">← Back to quiz</a>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="screen hidden" id="adminDashboard">
+  <h1>🏆 <span>Leaderboard</span></h1>
+  <p>All entries are saved to your Google Sheet in real time.</p>
+  <a href="https://docs.google.com/spreadsheets" target="_blank" class="primary-btn">Open Google Sheets →</a>
+  <br><br>
+  <div style="font-size:16px; color:var(--muted); line-height:1.6; max-width:380px; margin:0 auto;">
+To find the winner: sort column D (Score) descending, then column E (Time in seconds) ascending. This quiz's tab is <strong>Quiz21-ThisWeek</strong>.
+  </div>
+  <br><br>
+  <a class="skip-link" style="font-size:16px;color:var(--muted);cursor:pointer;text-decoration:underline;" onclick="showScreen('startScreen')">← Back to quiz</a>
+</div>
+
+<script>
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwz7j5vGV58qojLu7bJ3rP70ZMjhYHluFPsRbJDCSuYBWxF_xxV4XlgYPRIATW7s88RTA/exec";
+  const ADMIN_PASSWORD = "NewsGuard25";
+  const QUIZ_KEY = "Quiz21-ThisWeek";
+  const DIST_KEY = QUIZ_KEY;  // chart reads this quiz's score counts
+
+  const questions = [
+    { claim: "Trump called for the parents of the three Brooklyn teenagers who fatally attacked Chinese man Jacky Liang to be deported", answer: "Fake" },
+    { claim: "Democratic Sen. John Fetterman announced that he will switch to the Republican Party", answer: "Fake" },
+    { claim: "Louisiana’s governor’s office warned against letting a bus affixed with John Lewis’s face take senior citizens to the polls during runoff elections", answer: "Real" },
+    { claim: "The White House placed the National Menorah in the location where the National Christmas Tree has historically been located", answer: "Fake" },
+    { claim: "Trump said in December, “We don’t win that election, November 3rd, we don’t have a country any longer”", answer: "Real" },
+    { claim: "Nvidia’s top lawyer told lawmakers he is no longer sure of Jensen Huang’s motivations after the Chinese spy affair allegations", answer: "Real" },
+    { claim: "Recently released documents show that USAID attempted to censor U.S. voices under the Biden administration to combat “info manipulation”", answer: "Fake" },
+    { claim: "Zelensky only spent 19 days in Ukraine between June and November 2026", answer: "Fake" },
+    { claim: "The White House is using TikTok settlement money to pay for Trump’s D.C. construction projects", answer: "Real" },
+    { claim: "Trump said that he gives AOC “a lot of credit” for her Senate bid", answer: "Real" }
+  ];
+
+  const QUIZ_TITLE = "Did This Really Happen?";
+  // Every share points back to this exact quiz page (not the site's main page)
+  const QUIZ_URL = `${location.origin}${location.pathname}`;
+  const QUESTION_SECONDS = 10;
+  const MIN_PLAYERS_FOR_CHART = 5;
+  const HISTORY_KEY = "ngRealityCheckHistory";
+
+  let current = 0, score = 0, answered = false;
+  let timerInterval = null, elapsedSeconds = 0;
+  let playerName = "", playerEmail = "";
+  let qTimerInterval = null, qDeadline = 0;
+  let mode = 'hard'; // 'easy' = no per-question clock
+
+  function setMode(m) {
+    mode = m;
+    ['easy', 'hard'].forEach(k => {
+      const el = document.getElementById(k === 'easy' ? 'modeEasy' : 'modeHard');
+      el.classList.toggle('selected', k === m);
+      el.setAttribute('aria-checked', k === m);
+    });
+    document.getElementById('landingRules').textContent = m === 'easy'
+      ? '10 claims. No clock. Spot the fakes.'
+      : '10 claims. 10 seconds each. Spot the fakes.';
+  }
+  let distPromise = null;
+  const challenger = readChallenge();
+
+  // ---------- MASCOT ----------
+  const EXPLODE_AT = 5;
+  let wrongCount = 0, streak = 0, exploded = false, bubbleTimer = null, moodTimer = null;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const mascotEl = () => document.getElementById('mascot');
+
+  function setMood(m) {
+    document.querySelectorAll('#mascotIntact [data-mood]').forEach(el => {
+      el.style.display = el.dataset.mood.split(' ').includes(m) ? '' : 'none';
+    });
+  }
+
+  // Resting face by cracks: 0-1 smile, 2 flat, 3 frown, 4 crying
+  function baseMood() { const c = Math.min(wrongCount, 4); return c <= 1 ? 'smile' : c === 2 ? 'flat' : c === 3 ? 'frown' : 'cry'; }
+  function moodFor(ms, m) { clearTimeout(moodTimer); setMood(m); moodTimer = setTimeout(() => setMood(baseMood()), ms); }
+
+  function playAnim(cls) {
+    const m = mascotEl();
+    m.classList.remove('shake', 'bounce', 'wobble');
+    void m.offsetWidth;
+    m.classList.add(cls);
+  }
+
+  function say(text) {
+    const b = document.getElementById('mascotBubble');
+    b.textContent = text;
+    b.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => b.classList.remove('show'), 1600);
+  }
+
+  function updateCracks() {
+    document.querySelectorAll('#mascotIntact .crack').forEach((c, i) => {
+      const show = i < Math.min(wrongCount, 4);
+      const isNew = show && c.style.display === 'none';
+      c.style.display = show ? '' : 'none';
+      if (isNew) { c.classList.remove('fresh'); void c.getBoundingClientRect(); c.classList.add('fresh'); }
+    });
+  }
+
+  function updateStreak() {
+    const el = document.getElementById('streakLabel');
+    if (streak >= 2) {
+      el.textContent = `🔥 ${streak} in a row ·`;
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    } else el.textContent = '';
+  }
+
+  function resetMascot() {
+    wrongCount = 0; streak = 0; exploded = false;
+    document.getElementById('mascotHome').appendChild(mascotEl());
+    mascotEl().className = 'mascot';
+    document.getElementById('mascotIntact').classList.remove('hidden');
+    document.getElementById('mascotBroken').classList.add('hidden');
+    document.getElementById('mascotBubble').classList.remove('show');
+    updateCracks(); setMood(baseMood()); updateStreak();
+  }
+
+  function mascotNervous(on) {
+    const m = mascotEl();
+    if (exploded) return;
+    if (on && !m.classList.contains('nervous')) { m.classList.add('nervous'); setMood('nervous'); }
+    if (!on && m.classList.contains('nervous')) { m.classList.remove('nervous'); setMood(baseMood()); }
+  }
+
+  function mascotCorrect() {
+    mascotNervous(false);
+    streak++; updateStreak();
+    if (exploded) { say(pick(["Still got it… sort of.", "Nice one!"])); return; }
+    playAnim('bounce'); moodFor(1000, wrongCount <= 1 ? 'happy' : wrongCount === 2 ? 'smile' : 'flat');
+    say(streak >= 3 ? `${streak} in a row!` : pick(["Nice catch!", "Not fooled!", "Sharp!"]));
+  }
+
+  function mascotWrong(timedOut) {
+    mascotNervous(false);
+    streak = 0; updateStreak();
+    wrongCount++;
+    if (exploded) { playAnim('wobble'); say(pick(["Still down here…", "Ow."])); return; }
+    if (wrongCount >= EXPLODE_AT) { explodeMascot(); return; }
+    updateCracks(); playAnim('shake'); moodFor(1000, 'ouch');
+    const left = EXPLODE_AT - wrongCount;
+    say(timedOut ? "Too slow!" : left === 1 ? "One more and I'm toast!" : pick(["Ouch!", "Got me!", "That one hurt."]));
+  }
+
+  function explodeMascot() {
+    exploded = true;
+    const m = mascotEl();
+    m.classList.remove('nervous', 'shake', 'bounce');
+    say("💥 Shield down!");
+    const showBroken = () => {
+      m.classList.remove('exploding');
+      document.getElementById('mascotIntact').classList.add('hidden');
+      document.getElementById('mascotBroken').classList.remove('hidden');
+    };
+    if (reduceMotion) { showBroken(); return; }
+    m.classList.add('exploding');
+    const boom = document.createElement('div'); boom.className = 'boom'; m.appendChild(boom);
+    for (let i = 0; i < 14; i++) {
+      const sh = document.createElement('div');
+      sh.className = 'shard';
+      const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 45 + Math.random() * 45;
+      sh.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+      sh.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+      sh.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
+      if (i % 3 === 0) sh.style.background = '#1e3ab8';
+      m.appendChild(sh);
+    }
+    setTimeout(showBroken, 380);
+    setTimeout(() => m.querySelectorAll('.shard, .boom').forEach(el => el.remove()), 900);
+  }
+
+  function mascotResults() {
+    clearTimeout(moodTimer);
+    const m = mascotEl();
+    m.classList.remove('nervous', 'shake', 'bounce', 'wobble');
+    document.getElementById('mascotSlot').appendChild(m);
+    if (exploded) return;
+    setMood(score === questions.length ? 'happy' : score >= 8 ? 'smug' : baseMood());
+    if (score === questions.length) { playAnim('bounce'); launchConfetti(); }
+  }
+
+  function launchConfetti() {
+    if (reduceMotion) return;
+    const colors = ['#3355dd', '#16a34a', '#dc2626', '#f59e0b', '#7dd3fc', '#1e3ab8'];
+    for (let i = 0; i < 90; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = `${Math.random() * 100}vw`;
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty('--dur', `${2.2 + Math.random() * 1.6}s`);
+      c.style.setProperty('--drift', `${Math.random() * 160 - 80}px`);
+      c.style.setProperty('--spin', `${Math.random() * 1080 - 540}deg`);
+      c.style.animationDelay = `${Math.random() * 0.5}s`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
+  }
+
+  // ---------- PER-QUESTION COUNTDOWN ----------
+  function startQuestionTimer() {
+    stopQuestionTimer();
+    document.getElementById('qTimer').classList.toggle('off', mode === 'easy');
+    if (mode === 'easy') return;
+    qDeadline = Date.now() + QUESTION_SECONDS * 1000;
+    renderQuestionTimer();
+    qTimerInterval = setInterval(renderQuestionTimer, 100);
+  }
+
+  function stopQuestionTimer() { clearInterval(qTimerInterval); qTimerInterval = null; }
+
+  function renderQuestionTimer() {
+    const msLeft = Math.max(0, qDeadline - Date.now());
+    const secsLeft = Math.ceil(msLeft / 1000);
+    document.getElementById('qTimerFill').style.width = `${(msLeft / (QUESTION_SECONDS * 1000)) * 100}%`;
+    document.getElementById('qTimerNum').textContent = `${secsLeft}s`;
+    document.getElementById('qTimer').classList.toggle('urgent', secsLeft <= 3);
+    if (!answered) mascotNervous(secsLeft <= 3 && msLeft > 0);
+    if (msLeft === 0) timeUp();
+  }
+
+  function timeUp() {
+    stopQuestionTimer();
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    document.getElementById('btnReal').disabled = true;
+    document.getElementById('btnFake').disabled = true;
+    document.getElementById('feedbackVerdict').textContent = `⏱ Time's up — This is ${q.answer}`;
+    mascotWrong(true);
+    document.getElementById('feedback').className = 'feedback incorrect';
+    showNextButton();
+  }
+
+  function showNextButton() {
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.textContent = current < questions.length - 1 ? 'Next Question →' : 'See My Results →';
+    nextBtn.classList.add('visible');
+  }
+
+  // ---------- CHALLENGE A FRIEND ----------
+  function readChallenge() {
+    const p = new URLSearchParams(location.search);
+    const from = (p.get('from') || '').trim().slice(0, 24);
+    const s = parseInt(p.get('s'), 10);
+    const t = parseInt(p.get('t'), 10);
+    if (!from || isNaN(s) || s < 0 || s > questions.length || isNaN(t) || t < 0 || t > 3600) return null;
+    return { name: from, score: s, seconds: t };
+  }
+
+  function showChallengeBanner() {
+    if (!challenger) return;
+    const el = document.getElementById('challengeBanner');
+    el.textContent = `⚔️ ${challenger.name} scored ${challenger.score}/${questions.length} in ${formatTime(challenger.seconds)}. Can you beat that?`;
+    el.classList.remove('hidden');
+  }
+
+  function showChallengeResult() {
+    const el = document.getElementById('challengeResult');
+    if (!challenger) { el.classList.add('hidden'); return; }
+    const them = `${challenger.name} (${challenger.score}/${questions.length} in ${formatTime(challenger.seconds)})`;
+    let msg;
+    if (score > challenger.score || (score === challenger.score && elapsedSeconds < challenger.seconds)) msg = `🏆 You beat ${them}!`;
+    else if (score === challenger.score && elapsedSeconds === challenger.seconds) msg = `🤝 Dead heat with ${them}.`;
+    else msg = `${them} wins this round. Try again?`;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function challengeUrl() {
+    const first = (playerName.split(/\s+/)[0] || 'A friend').slice(0, 24);
+    const p = new URLSearchParams({ from: first, s: score, t: elapsedSeconds });
+    return `${QUIZ_URL}?${p.toString()}`;
+  }
+
+  function challengeFriend() {
+    const url = challengeUrl();
+    const text = `I got ${score}/${questions.length} in ${formatTime(elapsedSeconds)} on NewsGuard's Fake-or-Not Quiz (Did This Really Happen?). Beat me.`;
+    const btn = document.getElementById('challengeBtn');
+    if (navigator.share) {
+      navigator.share({ title: "NewsGuard's Reality Check", text, url }).catch(() => {});
+      return;
+    }
+    navigator.clipboard.writeText(`${text} ${url}`).then(() => {
+      btn.textContent = '✓ Challenge link copied!';
+      setTimeout(() => { btn.textContent = '⚔️ Challenge a friend'; }, 2500);
+    });
+  }
+
+  // ---------- SCORE DISTRIBUTION ----------
+  function fetchDistribution() {
+    // Fetched at quiz start (before this player's entry is saved), so we add the player's own score locally.
+    distPromise = fetch(`${SHEET_URL}?action=distribution&quiz=${encodeURIComponent(DIST_KEY)}`)
+      .then(r => r.json())
+      .then(d => (d && d.counts) ? d.counts : null)
+      .catch(() => null);
+  }
+
+  function renderDistribution(rawCounts) {
+    const section = document.getElementById('distSection');
+    if (!rawCounts) { section.classList.add('hidden'); return; }
+
+    const n = questions.length;
+    const counts = Array.from({ length: n + 1 }, (_, i) => Number(rawCounts[i]) || 0);
+    counts[score] += 1; // include this player
+    const total = counts.reduce((a, b) => a + b, 0);
+    if (total < MIN_PLAYERS_FOR_CHART) { section.classList.add('hidden'); return; }
+
+    const others = total - 1;
+    const below = counts.slice(0, score).reduce((a, b) => a + b, 0);
+    const pct = Math.round((below / others) * 100);
+    document.getElementById('distSummary').textContent =
+      `You scored higher than ${pct}% of the ${others.toLocaleString()} other players so far.`;
+
+    const svg = document.getElementById('distChart');
+    const W = 460, H = 170, padX = 10, top = 22, base = 140;
+    const slot = (W - padX * 2) / (n + 1);
+    const barW = slot - 2; // 2px surface gap between bars
+    const max = Math.max(...counts);
+    const r = 4;
+    let out = `<line x1="${padX}" y1="${base}" x2="${W - padX}" y2="${base}" stroke="#e2e8f0" stroke-width="1"/>`;
+
+    counts.forEach((c, i) => {
+      const x = padX + i * slot + 1;
+      const h = c === 0 ? 0 : Math.max(3, (c / max) * (base - top));
+      const y = base - h;
+      const mine = i === score;
+      const fill = mine ? '#3355dd' : '#c3cdf5';
+      if (h > 0) {
+        const rr = Math.min(r, h, barW / 2);
+        out += `<path d="M${x},${base} V${y + rr} Q${x},${y} ${x + rr},${y} H${x + barW - rr} Q${x + barW},${y} ${x + barW},${y + rr} V${base} Z" fill="${fill}"/>`;
+      }
+      out += `<text x="${x + barW / 2}" y="${base + 18}" text-anchor="middle" font-size="13" fill="${mine ? '#0f172a' : '#64748b'}" font-weight="${mine ? 800 : 500}">${i}</text>`;
+      if (mine) out += `<text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">You</text>`;
+      out += `<rect class="dist-hit" data-i="${i}" data-c="${c}" x="${x - 1}" y="${top - 20}" width="${slot}" height="${base - top + 40}" fill="transparent"/>`;
+    });
+    out += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="12" fill="#64748b">Correct answers</text>`;
+    svg.innerHTML = out;
+    svg.setAttribute('aria-label', `Score distribution for ${total} players: ` +
+      counts.map((c, i) => `${i} correct: ${c}`).join(', '));
+
+    const tip = document.getElementById('distTip');
+    svg.querySelectorAll('.dist-hit').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        const i = +el.dataset.i, c = +el.dataset.c;
+        tip.textContent = `${i}/${n} correct · ${c} ${c === 1 ? 'player' : 'players'}`;
+        const sRect = section.getBoundingClientRect(), bRect = el.getBoundingClientRect();
+        tip.style.left = `${bRect.left - sRect.left + bRect.width / 2}px`;
+        tip.style.top = `${svg.getBoundingClientRect().top - sRect.top + 8}px`;
+        tip.style.display = 'block';
+      });
+      el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    });
+
+    section.classList.remove('hidden');
+  }
+
+
+  // ---------- HISTORY (this device only) ----------
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function saveAndRenderHistory() {
+    const history = loadHistory();
+    history.unshift({ quiz: QUIZ_KEY, title: QUIZ_TITLE + (mode === 'easy' ? ' (Easy)' : ''), score, total: questions.length, seconds: elapsedSeconds, date: new Date().toISOString() });
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 50))); } catch (e) {}
+
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    history.slice(0, 6).forEach((h, idx) => {
+      const li = document.createElement('li');
+      const left = document.createElement('span');
+      left.textContent = `${h.title}${idx === 0 ? ' (just now)' : ''}`;
+      const right = document.createElement('span');
+      const date = new Date(h.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      right.innerHTML = `<span class="h-score"></span> <span class="h-meta"></span>`;
+      right.querySelector('.h-score').textContent = `${h.score}/${h.total}`;
+      right.querySelector('.h-meta').textContent = `· ${formatTime(h.seconds)} · ${date}`;
+      li.append(left, right);
+      list.appendChild(li);
+    });
+    document.getElementById('historySection').classList.toggle('hidden', history.length === 0);
+  }
+
+  function startTimer() {
+    elapsedSeconds = 0;
+    clearInterval(timerInterval);
+    document.getElementById('headerTimer').classList.remove('hidden');
+    timerInterval = setInterval(() => {
+      elapsedSeconds++;
+      document.getElementById('headerTimer').textContent = formatTime(elapsedSeconds);
+    }, 1000);
+  }
+
+  function stopTimer() { clearInterval(timerInterval); }
+
+  function formatTime(s) {
+    return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+  }
+
+  function showScreen(id) {
+    ['startScreen','progressWrap','questionCard','scoreScreen','adminLogin','adminDashboard']
+      .forEach(s => { const el = document.getElementById(s); if (el) el.classList.add('hidden'); });
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function startQuiz() {
+    const name = document.getElementById('entryName').value.trim();
+    const email = document.getElementById('entryEmail').value.trim();
+    const errorEl = document.getElementById('entryError');
+
+    if (!name || !email || !email.includes('@')) {
+      errorEl.classList.add('visible');
+      return;
+    }
+    errorEl.classList.remove('visible');
+    playerName = name;
+    playerEmail = email;
+
+    current = 0; score = 0; answered = false;
+    resetMascot();
+    showScreen('progressWrap');
+    document.getElementById('questionCard').classList.remove('hidden');
+    fetchDistribution();
+    startTimer();
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    answered = false;
+    const q = questions[current];
+    document.getElementById('progressLabel').textContent = `Question ${current + 1} of ${questions.length}`;
+    document.getElementById('scoreLabel').textContent = `${score} correct`;
+    document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
+
+    document.getElementById('claimText').textContent = q.claim;
+    document.getElementById('btnReal').disabled = false;
+    document.getElementById('btnFake').disabled = false;
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('nextBtn').classList.remove('visible');
+
+    const card = document.getElementById('questionCard');
+    card.style.animation = 'none'; card.offsetHeight;
+    card.style.animation = 'fadeUp 0.35s cubic-bezier(.4,0,.2,1)';
+    startQuestionTimer();
+  }
+
+  function answer(choice) {
+    if (answered) return;
+    answered = true;
+    stopQuestionTimer();
+    const q = questions[current];
+    const correct = choice === q.answer;
+    if (correct) score++;
+    if (correct) mascotCorrect(); else mascotWrong(false);
+    document.getElementById('scoreLabel').textContent = `${score} correct`;
+
+    document.getElementById('btnReal').disabled = true;
+    document.getElementById('btnFake').disabled = true;
+
+    const feedback = document.getElementById('feedback');
+    document.getElementById('feedbackVerdict').textContent = correct
+      ? `✓ Correct — This is ${q.answer}`
+      : `✗ Incorrect — This is actually ${q.answer}`;
+    feedback.className = `feedback ${correct ? 'correct' : 'incorrect'}`;
+    showNextButton();
+  }
+
+  function nextQuestion() {
+    current++;
+    if (current >= questions.length) showScore();
+    else loadQuestion();
+  }
+
+  function showScore() {
+    stopTimer();
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('headerTimer').classList.add('hidden');
+    showScreen('scoreScreen');
+
+    const pct = score / questions.length;
+    let tier, desc;
+    if (pct === 1)       { tier = "Fake-Proof";      desc = "Perfect score. Nothing got past you."; }
+    else if (pct >= 0.8) { tier = "Sharp Eye";       desc = "You caught almost every fake. A couple slipped by, but your instincts are strong."; }
+    else if (pct >= 0.6) { tier = "Solid Instincts"; desc = "You got most of them, but a few fakes got through. Keep asking where a claim comes from."; }
+    else if (pct >= 0.4) { tier = "Half Fooled";     desc = "About half your answers missed. Fakes are built to be convincing, so check before you share."; }
+    else                 { tier = "Fooled This Time"; desc = "The fakes won this round. Breaking-news hoaxes are made to feel real. Try again and see if you can catch them."; }
+
+    document.getElementById('scoreBadge').innerHTML = `${score}<small>/ 10</small>`;
+    document.getElementById('scoreTitle').textContent = score === 10 ? "Perfect Score!" : score >= 8 ? "Well Done!" : score === 7 ? "Not Bad!" : score === 6 ? "Room to Improve" : "Keep Practicing";
+    document.getElementById('scoreTier').textContent = tier;
+    document.getElementById('scoreDesc').textContent = desc;
+    document.getElementById('timeDisplay').textContent = `⏱ Completed in ${formatTime(elapsedSeconds)}`;
+    document.getElementById('submittedMsg').classList.add('hidden');
+
+    mascotResults();
+    showChallengeResult();
+    saveAndRenderHistory();
+    document.getElementById('distSection').classList.add('hidden');
+    if (distPromise) distPromise.then(renderDistribution);
+
+    submitEntry();
+  }
+
+  showChallengeBanner();
+
+  // ---------- CLICK THE SHIELD TO SPIN ----------
+  function spinShield(svg) {
+    if (!svg) return;
+    svg.classList.remove('spinning');
+    void svg.getBoundingClientRect();
+    svg.classList.add('spinning');
+    svg.addEventListener('animationend', e => { if (e.animationName === 'mSpinTurn') svg.classList.remove('spinning'); });
+  }
+  document.querySelector('.landing-mascot').addEventListener('click', e => spinShield(e.currentTarget.querySelector('svg')));
+  document.getElementById('mascot').addEventListener('click', e => {
+    const m = e.currentTarget;
+    if (m.classList.contains('exploding')) return;
+    spinShield(m.querySelector('svg:not(.hidden)'));
+  });
+
+  function submitEntry() {
+    fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        quiz: QUIZ_KEY,
+        name: playerName,
+        email: playerEmail,
+        score,
+        mode: mode === 'easy' ? 'Easy' : 'Hard',
+        seconds: elapsedSeconds,
+        timeFormatted: formatTime(elapsedSeconds)
+      })
+    })
+    .catch(() => {}); // no-cors: entry may still have gone through
+    // Only perfect scores see the cap message
+    document.getElementById('submittedMsg').classList.toggle('hidden', score !== questions.length);
+  }
+
+  function showAdminLogin() {
+    showScreen('adminLogin');
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminError').classList.add('hidden');
+  }
+
+  function checkAdmin() {
+    if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+      showScreen('adminDashboard');
+    } else {
+      document.getElementById('adminError').classList.remove('hidden');
+    }
+  }
+
+  function shareX() {
+    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Did This Really Happen?). Can you spot the fakes?`;
+    const url = QUIZ_URL;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+  }
+
+  function shareFacebook() {
+    const url = QUIZ_URL;
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+  }
+
+  function shareLinkedIn() {
+    const url = QUIZ_URL;
+    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Did This Really Happen?). Can you spot the fakes?`;
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}&summary=${encodeURIComponent(text)}`, '_blank');
+  }
+
+  function copyLink() {
+    const text = `I scored ${score}/10 on NewsGuard's Fake-or-Not Quiz (Did This Really Happen?). Can you spot the fakes? ${QUIZ_URL}`;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '🔗 Copy Link'; btn.classList.remove('copied'); }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
